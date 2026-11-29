@@ -1,0 +1,221 @@
+Issue Id,Issue Type,Summary,Description,Priority,Story Points,Sprint,Parent Id,Epic Name,Labels,Labels
+1,Epic,E1 Linear motion,"Belt-driven gantry on a V-slot rail that carries the camera along 600 to 1,200 mm of travel.
+Requirements: FR-01, PR-02, IR-04, CR-01.
+Stakeholders: calibration technician, lab owner.
+Release: R1 (Dec 2026), verified in R4.",High,,,,E1 Linear motion,R1,
+2,Epic,E2 Orientation,"Pan and tilt head that varies yaw and tilt so the checkerboard is seen from many angles.
+Requirements: FR-02, PR-03.
+Release: R2 (Jan 2027), verified in R4.",High,,,,E2 Orientation,R2,
+3,Epic,E3 Control,"ESP32 firmware and host UART command/ACK protocol (home, move, set orientation, status, abort).
+Requirements: FR-03, IR-01, IR-03.
+Release: R2 (Jan 2027).",High,,,,E3 Control,R2,
+4,Epic,E4 Capture,"Settle check, camera trigger, image save, pose log and the unattended 40-pose run.
+Requirements: FR-04 to FR-07, PR-01, PR-04, IR-02, CR-03.
+Releases: R3 (Feb 2027), R4 (Mar 2027).",High,,,,E4 Capture,R3,
+5,Epic,E5 Safety,"Homing, software position limits and abort so motion is low-force and bounded.
+Requirements: FR-08, CR-04.
+Release: R1 (Dec 2026).",Highest,,,,E5 Safety,R1,
+6,Epic,E6 Design finalization and project setup,"Sprint 1 work for the PDR (Nov 2026): final design, BOM, drawings, test plan, repo and board setup.
+Requirements: CR-01, CR-02, CR-05.",Highest,,,,E6 Design and setup,PDR,
+7,Epic,E7 Sustainability and ethics,"Backlog items from the sustainability table (UN SDG 8, 9, 12) and data/confidentiality handling.",Medium,,,,E7 Sustainability,R5,
+8,Epic,E8 Verification and handover,"Verification campaign, calibration dataset validation with the real software, final review and handover (Mar to Apr 2027).
+Requirements: all V&V rows, CR-03, CR-05.",High,,,,E8 Verify and handover,R4,
+9,Epic,E9 Stretch goals,"Optional scope from the SRR (slide 13): perpendicular positioning, vibration detection, hardware limit switches, multiple heights. Needs sponsor decision on whether limit switches and vibration detection are required.",Low,,,,E9 Stretch,R5,
+10,Story,US-01 Move the camera along the full rail,"As a calibration technician, I want the camera to travel along the rail in both directions on command so that near and far poses are captured without manual repositioning.
+
+Acceptance criteria (proposed values need sponsor confirmation):
+- Gantry travels the full rail length (at least 1,200 mm in the final build) in both directions without stalling
+- Motion is smooth with no skipped steps over 10 end-to-end passes
+
+Requirements: FR-01, PR-02, IR-04
+V&V method: Test: run full travel, confirm range and smooth motion
+Stakeholder: Calibration technician
+Target release: R1
+
+Definition of Done: code or design merged via reviewed pull request; acceptance criteria met and tested; evidence (photo, log or test output) saved in evidence/ and linked here; documented in docs/; demonstrated at the sprint review.",High,5,Sprint 2,1,,R1,mechanical
+11,Story,US-02 Home the gantry and enforce software limits,"As a lab owner, I want the gantry to home on command and stop at software position limits so that over-travel cannot damage the rail or hardware.
+
+Acceptance criteria (proposed values need sponsor confirmation):
+- Homing completes from any start position and sets position zero
+- Commands beyond the limits are rejected with an error response
+- Gantry never passes the limits in 20 consecutive test moves
+
+Requirements: FR-03, CR-04
+V&V method: Test: command moves beyond the limits and confirm rejection
+Stakeholder: Lab owner
+Target release: R1
+
+Definition of Done: code or design merged via reviewed pull request; acceptance criteria met and tested; evidence (photo, log or test output) saved in evidence/ and linked here; documented in docs/; demonstrated at the sprint review.",Highest,5,Sprint 3,5,,R1,firmware
+12,Story,US-03 Pan and tilt the camera,"As a calibration technician, I want the camera to pan and tilt to commanded angles so that each capture sees the checkerboard from a different yaw and tilt.
+
+Acceptance criteria (proposed values need sponsor confirmation):
+- Pan and tilt each reach commanded angles within +/-30 degrees (proposed range) with the camera mounted
+- Repeatability within 3 degrees (proposed)
+- Servos hold position without visible jitter at rest
+
+Requirements: FR-02, PR-03
+V&V method: Test: command a range of angles with the camera mounted, confirm response and payload support
+Stakeholder: Calibration technician, CV user
+Target release: R2
+
+Definition of Done: code or design merged via reviewed pull request; acceptance criteria met and tested; evidence (photo, log or test output) saved in evidence/ and linked here; documented in docs/; demonstrated at the sprint review.",High,5,Sprint 4,2,,R2,mechanical
+13,Story,US-04 Control the rig over a UART command/ACK protocol,"As an integrator, I want the host script to send home, move, set-orientation and status commands to the ESP32 and receive an ACK so that the host can coordinate motion and capture reliably.
+
+Acceptance criteria (proposed values need sponsor confirmation):
+- Every command receives an ACK or an error within 1 s
+- The host retries up to 3 times, then stops and reports
+- 100 consecutive commands with no lost ACKs
+- Parser has unit tests for malformed input
+
+Requirements: FR-03, IR-01, R-03
+V&V method: Demonstration: send the full command set and observe ACK'd motion
+Stakeholder: Integrator
+Target release: R2
+
+Definition of Done: code or design merged via reviewed pull request; acceptance criteria met and tested; evidence (photo, log or test output) saved in evidence/ and linked here; documented in docs/; demonstrated at the sprint review.",High,5,Sprint 4,3,,R2,firmware
+14,Story,US-05 Confirm the gantry has settled before each shot,"As a calibration technician, I want the system to wait until motion has settled before triggering so that images are free of motion blur.
+
+Acceptance criteria (proposed values need sponsor confirmation):
+- A settle delay (measured in Sprint 3, assumed 1.5 s until then) runs before every trigger
+- At least 95% of saved images score at least 80% of a static reference sharpness (variance of the Laplacian)
+
+Requirements: FR-04, PR-01, R-01
+V&V method: Test: compare captured images with and without the settle wait
+Stakeholder: Calibration technician
+Target release: R3
+
+Definition of Done: code or design merged via reviewed pull request; acceptance criteria met and tested; evidence (photo, log or test output) saved in evidence/ and linked here; documented in docs/; demonstrated at the sprint review.",High,5,Sprint 6,4,,R3,software
+15,Story,US-06 Trigger the camera and save an image per position,"As a calibration technician, I want the host to trigger the camera and save the image automatically at each pose so that I do not capture images by hand.
+
+Acceptance criteria (proposed values need sponsor confirmation):
+- Exactly one image is saved per commanded pose
+- Filename includes the pose index
+- Trigger works through the camera's existing interface or a remote trigger (decision pending camera model)
+
+Requirements: FR-05, IR-02
+V&V method: Demonstration: run an end-to-end sequence, confirm one image per position
+Stakeholder: Calibration technician
+Target release: R3
+
+Definition of Done: code or design merged via reviewed pull request; acceptance criteria met and tested; evidence (photo, log or test output) saved in evidence/ and linked here; documented in docs/; demonstrated at the sprint review.",High,3,Sprint 5,4,,R3,software
+16,Story,US-07 Run a full unattended capture session,"As a calibration technician, I want one command to run a full set of 40 poses with no operator action so that datasets are consistent between sessions and I save time.
+
+Acceptance criteria (proposed values need sponsor confirmation):
+- A run of 40 poses (target range 30 to 50, to be confirmed) completes with no operator action
+- At least 95% of images show the full checkerboard
+- Run finishes in about 10 minutes (estimate)
+
+Requirements: FR-06, PR-04
+V&V method: Demonstration: complete a 40-pose unattended session
+Stakeholder: Calibration technician, sponsor
+Target release: R4
+
+Definition of Done: code or design merged via reviewed pull request; acceptance criteria met and tested; evidence (photo, log or test output) saved in evidence/ and linked here; documented in docs/; demonstrated at the sprint review.",High,5,Sprint 7,4,,R4,software
+17,Story,US-08 Log every image with its commanded pose,"As a downstream CV user, I want a log entry linking each image to its commanded pose so that every dataset is traceable and reproducible.
+
+Acceptance criteria (proposed values need sponsor confirmation):
+- One log entry per image with index, commanded position, pan, tilt, timestamp and filename
+- Log format documented in docs/
+
+Requirements: FR-07
+V&V method: Inspection: compare the log with the commanded poses
+Stakeholder: CV user
+Target release: R3
+
+Definition of Done: code or design merged via reviewed pull request; acceptance criteria met and tested; evidence (photo, log or test output) saved in evidence/ and linked here; documented in docs/; demonstrated at the sprint review.",Medium,2,Sprint 6,4,,R3,software
+18,Story,US-09 Abort motion on command,"As a lab owner, I want a software abort that halts all motion immediately so that people and equipment are protected.
+
+Acceptance criteria (proposed values need sponsor confirmation):
+- Abort stops all motion within 500 ms (proposed) during a full-speed move
+- Rig stays powered and responsive after abort
+- Abort works mid-sequence
+
+Requirements: FR-08, CR-04, R-06
+V&V method: Test: trigger abort mid-sequence and confirm a safe, immediate stop
+Stakeholder: Lab owner
+Target release: R1
+
+Definition of Done: code or design merged via reviewed pull request; acceptance criteria met and tested; evidence (photo, log or test output) saved in evidence/ and linked here; documented in docs/; demonstrated at the sprint review.",Highest,3,Sprint 3,5,,R1,firmware
+20,Task,Final bill of materials,"Finalize the BOM for Concept A: V-slot rail, gantry plate and V-wheels, GT2 belt, 20-tooth pulley and idler, base plate, NEMA 17, TB6600, certified 24 V supply, two metal-gear servos (20 to 25 kg-cm), pan/tilt brackets, ESP32, wiring, camera mount. Use real vendor prices; total must stay within the $1,000 maximum (estimate about $300). Order long-lead parts first (servos, ESP32, driver).
+
+Definition of Done: code or design merged via reviewed pull request; acceptance criteria met and tested; evidence (photo, log or test output) saved in evidence/ and linked here; documented in docs/; demonstrated at the sprint review.",Highest,3,Sprint 1,6,,PDR,planning
+21,Task,PDR presentation,"Prepare and deliver the PDR (Nov 2026): final design, BOM, risks, schedule and open sponsor questions.
+
+Definition of Done: code or design merged via reviewed pull request; acceptance criteria met and tested; evidence (photo, log or test output) saved in evidence/ and linked here; documented in docs/; demonstrated at the sprint review.",Highest,3,Sprint 1,6,,PDR,planning
+22,Task,"Mechanical drawings for rail, gantry and base","CAD and drawings for the rail, gantry plate, belt path, base and ballast. Export STEP, name files part_vNN, keep a change log. Address vibration (R-01).
+
+Definition of Done: code or design merged via reviewed pull request; acceptance criteria met and tested; evidence (photo, log or test output) saved in evidence/ and linked here; documented in docs/; demonstrated at the sprint review.",Highest,5,Sprint 1,6,,PDR,mechanical
+23,Task,Pan/tilt head and camera mount CAD,"Design the pan/tilt bracket and camera mount. Include payload and servo torque check (assumed 0.5 kg camera, 5 cm from the tilt axis; servo needs at least 7.5 kg-cm with safety factor 3).
+
+Definition of Done: code or design merged via reviewed pull request; acceptance criteria met and tested; evidence (photo, log or test output) saved in evidence/ and linked here; documented in docs/; demonstrated at the sprint review.",High,5,Sprint 1,6,,PDR,mechanical
+24,Task,UART command specification,"Write the versioned command/ACK specification: commands, arguments, ACK and error format, timeouts, retries. Basis for the parser and its unit tests (R-03).
+
+Definition of Done: code or design merged via reviewed pull request; acceptance criteria met and tested; evidence (photo, log or test output) saved in evidence/ and linked here; documented in docs/; demonstrated at the sprint review.",High,3,Sprint 1,6,,PDR,firmware
+25,Task,ESP32 pin map and wiring diagram,"Pin assignments for TB6600 step/direction/enable, two servo PWM lines, UART and optional trigger line. Wiring diagram with fusing and an enclosed power supply.
+
+Definition of Done: code or design merged via reviewed pull request; acceptance criteria met and tested; evidence (photo, log or test output) saved in evidence/ and linked here; documented in docs/; demonstrated at the sprint review.",High,3,Sprint 1,6,,PDR,electrical
+26,Task,Test plan with TAID table,"One verification method per requirement (Test, Analysis, Inspection, Demonstration) using the corrected IDs from the SRR review: abort test links to CR-04, data completeness to CR-03, no CR-07. Define the repeatable test target, pose list and sharpness script.
+
+Definition of Done: code or design merged via reviewed pull request; acceptance criteria met and tested; evidence (photo, log or test output) saved in evidence/ and linked here; documented in docs/; demonstrated at the sprint review.",High,2,Sprint 1,6,,PDR,testing
+27,Task,Set up repository and branching,"One repo with firmware/, host/, cad/, docs/, evidence/. Protect main; use feature/US-xx-short-name branches; merges need one review and a passing parser unit test. Private repo, team and sponsor access only (sponsor material is confidential).",High,,Sprint 1,6,,PDR,process
+28,Task,"Set up Jira board, workflow and Definition of Done","Create the board, sprints, columns (Backlog, To do, In progress, In review, Blocked, Done), estimation scale (1, 2, 3, 5, 8) and the Definition of Done. Name the Product Owner.",High,,Sprint 1,6,,PDR,process
+29,Task,Record working agreements and roles,"Document the sprint length (2 weeks), stand-up days (Tuesday and Thursday, 15 min), review and retro schedule, communication channel and roles table.",Medium,,Sprint 1,6,,PDR,process
+30,Task,Confirm open questions with sponsor,"Ask Connie Ko: meaning of minimum focus distance, camera model and trigger interface, calibration software to target, preferred pose count (30 to 50), sample dataset, whether limit switches and vibration detection are required, and whether Teledyne slides may appear in the report.",Highest,,Sprint 1,6,,PDR,planning
+31,Task,Spike: stepper and TB6600 bring-up,"One-day timebox. Run the NEMA 17 through the TB6600 from the ESP32, verify 1/16 microstepping (80 steps/mm with a 20-tooth GT2 pulley) and current setting. Output: short note and photo in evidence/.
+
+Definition of Done: code or design merged via reviewed pull request; acceptance criteria met and tested; evidence (photo, log or test output) saved in evidence/ and linked here; documented in docs/; demonstrated at the sprint review.",High,2,Sprint 2,1,,R1,spike
+32,Task,Spike: belt tensioning and settle time,"One-day timebox. Measure vibration and settle time after a move on the built rail; replaces the 1.5 s assumption in US-05. Output: measurements in evidence/.
+
+Definition of Done: code or design merged via reviewed pull request; acceptance criteria met and tested; evidence (photo, log or test output) saved in evidence/ and linked here; documented in docs/; demonstrated at the sprint review.",High,2,Sprint 3,14,,R1,spike
+33,Task,Spike: servo jitter under mock camera load,"One-day timebox. Hold a dummy payload (about 0.5 kg) on the pan/tilt head and check jitter and holding torque.
+
+Definition of Done: code or design merged via reviewed pull request; acceptance criteria met and tested; evidence (photo, log or test output) saved in evidence/ and linked here; documented in docs/; demonstrated at the sprint review.",Medium,2,Sprint 4,2,,R2,spike
+34,Task,Spike: camera trigger from the host,"One-day timebox. Test the camera's existing interface or a remote trigger (optocoupler or relay) from the host. Depends on the camera model answer from the sponsor.
+
+Definition of Done: code or design merged via reviewed pull request; acceptance criteria met and tested; evidence (photo, log or test output) saved in evidence/ and linked here; documented in docs/; demonstrated at the sprint review.",High,2,Sprint 5,15,,R3,spike
+35,Task,Order parts and track deliveries,"Place orders from the approved BOM, keep receipts in docs/, log any spend above the $300 estimate against the $1,000 cap (approved by the Product Owner).
+
+Definition of Done: code or design merged via reviewed pull request; acceptance criteria met and tested; evidence (photo, log or test output) saved in evidence/ and linked here; documented in docs/; demonstrated at the sprint review.",Highest,2,Sprint 2,1,,R1,process
+36,Task,"Build rail, gantry and belt drive","Assemble the V-slot rail, gantry plate, belt and pulleys on the base. Check smooth travel for US-01.
+
+Definition of Done: code or design merged via reviewed pull request; acceptance criteria met and tested; evidence (photo, log or test output) saved in evidence/ and linked here; documented in docs/; demonstrated at the sprint review.",High,5,Sprint 2,10,,R1,mechanical
+37,Task,Write firmware homing and limit handling,"ESP32 firmware for homing, position tracking and software limits for US-02.
+
+Definition of Done: code or design merged via reviewed pull request; acceptance criteria met and tested; evidence (photo, log or test output) saved in evidence/ and linked here; documented in docs/; demonstrated at the sprint review.",High,3,Sprint 3,11,,R1,firmware
+38,Task,Write UART parser with unit tests,"ASCII command/ACK parser with timeouts and retries; unit tests for malformed and dropped commands. Starts on a test rig in Sprint 3 (R-07 mitigation).
+
+Definition of Done: code or design merged via reviewed pull request; acceptance criteria met and tested; evidence (photo, log or test output) saved in evidence/ and linked here; documented in docs/; demonstrated at the sprint review.",High,3,Sprint 3,13,,R2,firmware
+39,Task,Build host capture script skeleton,"Host script that sends the pose list, waits for ACK, triggers, saves and logs. Validate on a 5-pose subset before scaling (R-02).
+
+Definition of Done: code or design merged via reviewed pull request; acceptance criteria met and tested; evidence (photo, log or test output) saved in evidence/ and linked here; documented in docs/; demonstrated at the sprint review.",High,3,Sprint 4,16,,R2,software
+40,Task,Write sharpness check script,"Variance-of-Laplacian script that reports a sharpness score per image and per run (SUS-4).
+
+Definition of Done: code or design merged via reviewed pull request; acceptance criteria met and tested; evidence (photo, log or test output) saved in evidence/ and linked here; documented in docs/; demonstrated at the sprint review.",Medium,2,Sprint 5,14,,R3,software
+41,Task,"Verification campaign: motion, orientation, stability","Run the TAID tests for FR-01, FR-02, FR-04, FR-08, PR-01 to PR-03. Save results with date and commit hash in evidence/.
+
+Definition of Done: code or design merged via reviewed pull request; acceptance criteria met and tested; evidence (photo, log or test output) saved in evidence/ and linked here; documented in docs/; demonstrated at the sprint review.",High,5,Sprint 8,8,,R4,testing
+42,Task,Calibration dataset validation with the real software,"Run the sponsor's calibration software on a captured dataset and confirm valid intrinsic parameters (CR-03) and that backlash does not break pose recovery (PR-05).
+
+Definition of Done: code or design merged via reviewed pull request; acceptance criteria met and tested; evidence (photo, log or test output) saved in evidence/ and linked here; documented in docs/; demonstrated at the sprint review.",High,5,Sprint 9,8,,R4,testing
+43,Task,Final review and handover pack,"Final report, build guide (BOM, wiring, firmware, host script, CAD), quick-start page and demo run for the sponsor. Share only with the sponsor's approval.
+
+Definition of Done: code or design merged via reviewed pull request; acceptance criteria met and tested; evidence (photo, log or test output) saved in evidence/ and linked here; documented in docs/; demonstrated at the sprint review.",High,5,Sprint 10,8,,R5,documentation
+44,Task,SUS-1 Track BOM against budget,"Update a cost tracker every sprint and flag any item that pushes the total above the $1,000 maximum (SDG 9).
+
+Definition of Done: code or design merged via reviewed pull request; acceptance criteria met and tested; evidence (photo, log or test output) saved in evidence/ and linked here; documented in docs/; demonstrated at the sprint review.",Medium,1,Sprint 2,7,,R5,sustainability
+45,Task,SUS-2 Reuse and disposal plan,"Confirm parts are removable and reusable with no permanent adhesive; hand the parts list to the sponsor (SDG 12).
+
+Definition of Done: code or design merged via reviewed pull request; acceptance criteria met and tested; evidence (photo, log or test output) saved in evidence/ and linked here; documented in docs/; demonstrated at the sprint review.",Low,2,Sprint 9,7,,R5,sustainability
+46,Task,SUS-3 Idle power-down in firmware,"De-energize motor drivers outside capture runs (SDG 12).
+
+Definition of Done: code or design merged via reviewed pull request; acceptance criteria met and tested; evidence (photo, log or test output) saved in evidence/ and linked here; documented in docs/; demonstrated at the sprint review.",Low,2,Sprint 4,7,,R2,sustainability
+47,Task,SUS-4 Per-run quality report,"Report sharpness scores and checkerboard coverage count at the end of every run so a poor dataset is not trusted by mistake.
+
+Definition of Done: code or design merged via reviewed pull request; acceptance criteria met and tested; evidence (photo, log or test output) saved in evidence/ and linked here; documented in docs/; demonstrated at the sprint review.",Medium,3,Sprint 6,7,,R3,sustainability
+48,Task,SUS-5 Access control for confidential material,"Private repo, shared folder with view-only links, no Teledyne slides in shared folders.
+
+Definition of Done: code or design merged via reviewed pull request; acceptance criteria met and tested; evidence (photo, log or test output) saved in evidence/ and linked here; documented in docs/; demonstrated at the sprint review.",High,1,Sprint 2,7,,PDR,sustainability
+50,Task,Hardware limit switches,Add physical limit switches as a backstop to the software limits (R-06). Needs sponsor decision on scope; could use the budget reserve.,Low,,,9,,R5,stretch
+51,Task,Vibration detection,Detect residual vibration (for example accelerometer) and extend the settle wait automatically.,Low,,,9,,R5,stretch
+52,Task,Perpendicular positioning,Align the camera perpendicular to the checkerboard automatically.,Low,,,9,,R5,stretch
+53,Task,Multiple camera heights,Support more than one camera height.,Low,,,9,,R5,stretch
